@@ -13,11 +13,11 @@ In [npm-check-updates](https://github.com/raineorshine/npm-check-updates) **v23.
 | System | This mod | How we know |
 |---|---|---|
 | macOS (Apple silicon) | Supported | No browser checks. Its checks passed on the maintainers' Mac (2026-12-13). |
-| Linux | Not yet verified | This mod's checks have not been run on Linux yet. |
+| Linux | Verified | In a Debian 13 virtual machine by the maintainers: not on real hardware, not in a desktop session. |
 
 Build notes: Node.js 24 (the app refuses Node 22). Builds the app before its checks.
 
-Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
+Paste this into Claude Code on your Mac or Linux machine:
 
 ```text
 Give me raineorshine/npm-check-updates with this exact mod: https://github.com/modjolt/npm-check-updates-changelog-links/tree/1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c/changelog-links and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the npm-check-updates version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
