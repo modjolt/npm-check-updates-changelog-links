@@ -1,0 +1,374 @@
+diff --git a/README.md b/README.md
+index bca9341fdf87cf989138aaf2e1dcfd2e1918dc45..89a8c83e7aa937166e75c144caff9d57e8c9529d 100644
+--- a/README.md
++++ b/README.md
+@@ -294,7 +294,7 @@ Options that take no arguments can be negated by prefixing them with `--no-`, e.
+   </tr>
+   <tr>
+     <td><a href="#format">--format &lt;value&gt;</a></td>
+-    <td>Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, time, lines, installedVersion, cooldown. <code>group</code> is the only value included by default; use <code>--format no-group</code> to disable it. (default: <code>[&quot;group&quot;]</code>)</td>
++    <td>Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, changelog, time, lines, installedVersion, cooldown. <code>group</code> is the only value included by default; use <code>--format no-group</code> to disable it. (default: <code>[&quot;group&quot;]</code>)</td>
+   </tr>
+   <tr>
+     <td>-g, --global</td>
+@@ -717,6 +717,7 @@ Modify the output formatting or show additional information. Specify one or more
+   <tr><td>lines</td><td>Prints name@version on separate lines. Useful for piping to npm install.</td></tr>
+   <tr><td>ownerChanged</td><td>Shows if the package owner has changed.</td></tr>
+   <tr><td>repo</td><td>Infers and displays links to the package's source code repository. Requires packages to be installed.</td></tr>
++  <tr><td>changelog</td><td>Infers and displays a best-effort link to the release notes or changelog of each upgrade from the installed package's metadata, without extra requests. Requires packages to be installed.</td></tr>
+   <tr><td>diff</td><td>Display link to compare the changes between package versions.</td></tr>
+   <tr><td>time</td><td>Shows the publish time of each upgrade.</td></tr>
+   <tr><td>cooldown</td><td>Shows a list of packages that were skipped due to the --cooldown threshold.</td></tr>
+diff --git a/src/cli-options.ts b/src/cli-options.ts
+index cb3e493532a725a96f07794eb4ef327e4f68c754..392f91cdd41b3acde544f410cad53f677c248288 100644
+--- a/src/cli-options.ts
++++ b/src/cli-options.ts
+@@ -194,6 +194,10 @@ const extendedHelpFormat: ExtendedHelp = ({ markdown }) => {
+       ['lines', 'Prints name@version on separate lines. Useful for piping to npm install.'],
+       ['ownerChanged', `Shows if the package owner has changed.`],
+       ['repo', `Infers and displays links to the package's source code repository. Requires packages to be installed.`],
++      [
++        'changelog',
++        `Infers and displays a best-effort link to the release notes or changelog of each upgrade from the installed package's metadata, without extra requests. Requires packages to be installed.`,
++      ],
+       ['diff', `Display link to compare the changes between package versions.`],
+       ['time', 'Shows the publish time of each upgrade.'],
+       ['cooldown', 'Shows a list of packages that were skipped due to the --cooldown threshold.'],
+@@ -816,7 +820,7 @@ const cliOptions: CLIOption[] = [
+     long: 'format',
+     arg: 'value',
+     description:
+-      'Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it.',
++      'Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, changelog, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it.',
+     parse: value => {
+       if (typeof value !== 'string') return value
+       const values = value.split(/,|\s/).filter(Boolean)
+@@ -833,6 +837,7 @@ const cliOptions: CLIOption[] = [
+       'homepage',
+       'ownerChanged',
+       'repo',
++      'changelog',
+       'diff',
+       'time',
+       'lines',
+diff --git a/src/lib/getChangelogUrl.ts b/src/lib/getChangelogUrl.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..109bcf049001dd32340e3e38c00abd13eaf160d3
+--- /dev/null
++++ b/src/lib/getChangelogUrl.ts
+@@ -0,0 +1,95 @@
++import fs from 'node:fs/promises'
++import path from 'node:path'
++import hostedGitInfo from 'hosted-git-info'
++import { type PackageFile } from '../types/PackageFile.ts'
++import getRepoUrl from './getRepoUrl.ts'
++
++/** Changelog file names, most likely first. Matched case-insensitively, with or without an extension. */
++const CHANGELOG_NAMES = ['changelog', 'history', 'changes', 'release-notes', 'release_notes', 'releases', 'news']
++const CHANGELOG_EXTENSIONS = ['', '.md', '.markdown', '.txt', '.rst', '.adoc']
++
++/** Returns the name of the changelog file shipped in an installed package's folder, if any. */
++async function findChangelogFile(dir: string): Promise<string | null> {
++  let files: string[]
++  try {
++    files = (await fs.readdir(dir, { withFileTypes: true })).filter(entry => entry.isFile()).map(entry => entry.name)
++  } catch (e) {
++    return null
++  }
++  /** Ranks a file name by CHANGELOG_NAMES, or -1 if it is not a changelog. */
++  const rank = (file: string) => {
++    const lower = file.toLowerCase()
++    const ext = path.extname(lower)
++    return CHANGELOG_NAMES.indexOf(
++      CHANGELOG_EXTENSIONS.includes(ext) ? lower.slice(0, lower.length - ext.length) : lower,
++    )
++  }
++  const candidates = files.filter(file => rank(file) !== -1).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
++  return candidates[0] ?? null
++}
++
++/** Parses a url with hosted-git-info without throwing. */
++const fromUrl = (url: string) => {
++  try {
++    return hostedGitInfo.fromUrl(url)
++  } catch (e) {
++    return undefined
++  }
++}
++
++/** Gets the hosted repository of a package from its repository field, or else from a homepage that points to a repository. */
++function getHostedRepo(packageJson: PackageFile) {
++  const repository = packageJson.repository
++  const url = typeof repository === 'string' ? repository : repository?.url
++  const directory =
++    typeof repository === 'object' && typeof repository?.directory === 'string' ? repository.directory : ''
++  const info = typeof url === 'string' ? fromUrl(url) : undefined
++  if (info) return { info, directory }
++  // packages without a repository field often point their homepage at the repository
++  const homepageInfo =
++    typeof packageJson.homepage === 'string' ? fromUrl(packageJson.homepage.replace(/#.*$/, '')) : undefined
++  return homepageInfo ? { info: homepageInfo, directory: '' } : null
++}
++
++/**
++ * Infers a link to the release notes or changelog of an installed package, best effort and without network requests.
++ * In order: the changelog file the package ships, on its hosted repository; the GitHub releases matching the new version; the GitLab releases page; the package's homepage; its repository url.
++ *
++ * @param packageName A package name as listed in package.json's dependencies list
++ * @param version The version being upgraded to
++ * @param installed The installed package's folder and package.json, if it is installed
++ * @returns A url, or null if none could be inferred
++ */
++async function getChangelogUrl(
++  packageName: string,
++  version: string,
++  installed: { dir: string; packageJson: PackageFile } | null,
++): Promise<string | null> {
++  if (!installed) return null
++  const { dir, packageJson } = installed
++  const hosted = getHostedRepo(packageJson)
++
++  if (hosted) {
++    const changelogFile = await findChangelogFile(dir)
++    if (changelogFile) {
++      // browseFile links to a file (e.g. /blob/ on GitHub); it is missing from @types/hosted-git-info 3
++      const info = hosted.info as typeof hosted.info & { browseFile: (filePath: string) => string }
++      return info.browseFile(path.posix.join(hosted.directory, changelogFile))
++    }
++    const repoRoot = `https://${hosted.info.domain}/${hosted.info.user}/${hosted.info.project}`
++    if (hosted.info.type === 'github') {
++      return `${repoRoot}/releases?q=${encodeURIComponent(version)}&expanded=true`
++    }
++    if (hosted.info.type === 'gitlab') {
++      return `${repoRoot}/-/releases`
++    }
++  }
++
++  if (typeof packageJson.homepage === 'string' && /^https?:\/\//.test(packageJson.homepage)) {
++    return packageJson.homepage
++  }
++
++  return getRepoUrl(packageName, packageJson)
++}
++
++export default getChangelogUrl
+diff --git a/src/lib/getPackageJson.ts b/src/lib/getPackageJson.ts
+index 91f6e32541571099003694467c8e95a6cff081d4..ca042e677b41de39c9c863fef7a997993735d5fc 100644
+--- a/src/lib/getPackageJson.ts
++++ b/src/lib/getPackageJson.ts
+@@ -6,8 +6,8 @@ import exists from './exists.ts'
+ 
+ const require = createRequire(import.meta.url)
+ 
+-/** Gets the package.json contents of an installed package. */
+-async function getPackageJson(
++/** Finds an installed package: its folder and the contents of its package.json. */
++export async function findInstalledPackage(
+   packageName: string,
+   {
+     pkgFile,
+@@ -15,18 +15,19 @@ async function getPackageJson(
+     /** Specify the package file location to add to the node_modules search paths. Needed in workspaces/deep mode. */
+     pkgFile?: string
+   } = {},
+-): Promise<PackageFile | null> {
++): Promise<{ dir: string; packageJson: PackageFile } | null> {
+   const requirePaths = require.resolve.paths(packageName) || []
+   const pkgFileNodeModules = pkgFile ? [path.join(path.dirname(pkgFile), 'node_modules')] : []
+   const localNodeModules = [path.join(process.cwd(), 'node_modules')]
+   const nodeModulePaths = [...pkgFileNodeModules, ...localNodeModules, ...requirePaths]
+ 
+   for (const basePath of nodeModulePaths) {
+-    const packageJsonPath = path.join(basePath, packageName, 'package.json')
++    const dir = path.join(basePath, packageName)
++    const packageJsonPath = path.join(dir, 'package.json')
+     if (await exists(packageJsonPath)) {
+       try {
+         const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf-8'))
+-        return packageJson
++        return { dir, packageJson }
+       } catch (e) {}
+     }
+   }
+@@ -34,4 +35,15 @@ async function getPackageJson(
+   return null
+ }
+ 
++/** Gets the package.json contents of an installed package. */
++async function getPackageJson(
++  packageName: string,
++  options: {
++    /** Specify the package file location to add to the node_modules search paths. Needed in workspaces/deep mode. */
++    pkgFile?: string
++  } = {},
++): Promise<PackageFile | null> {
++  return (await findInstalledPackage(packageName, options))?.packageJson ?? null
++}
++
+ export default getPackageJson
+diff --git a/src/lib/logging.ts b/src/lib/logging.ts
+index 07d5bea86ee91911d6116983f8ac7d12f90d03a5..d93c360c89fbd1f56c6c04b92e26869ccaf8b674 100644
+--- a/src/lib/logging.ts
++++ b/src/lib/logging.ts
+@@ -15,7 +15,8 @@ import { type CooldownInfo, type VersionResult } from '../types/VersionResult.ts
+ import { type VersionSpec } from '../types/VersionSpec.ts'
+ import filterObject from './filterObject.ts'
+ import formatTimeAgo from './formatTimeAgo.ts'
+-import getPackageJson from './getPackageJson.ts'
++import getChangelogUrl from './getChangelogUrl.ts'
++import { findInstalledPackage } from './getPackageJson.ts'
+ import getRepoUrl from './getRepoUrl.ts'
+ import isFetchable from './isFetchable.ts'
+ import { COOLDOWN_PATTERN } from './parseCooldown.ts'
+@@ -215,11 +216,15 @@ export async function toDependencyTable({
+       Object.keys(toDeps)
+         .sort()
+         .map(async dep => {
+-          // load once and share between installedVersion, homepage, and repo to avoid reading the same package.json multiple times
+-          const packageJson =
+-            format?.includes('installedVersion') || format?.includes('homepage') || format?.includes('repo')
+-              ? await getPackageJson(dep, { pkgFile })
++          // load once and share between installedVersion, homepage, repo, and changelog to avoid reading the same package.json multiple times
++          const installed =
++            format?.includes('installedVersion') ||
++            format?.includes('homepage') ||
++            format?.includes('repo') ||
++            format?.includes('changelog')
++              ? await findInstalledPackage(dep, { pkgFile })
+               : null
++          const packageJson = installed?.packageJson ?? null
+           // node_modules can hold a bogus version, so fall back to the declared spec.
+           // semver.valid tolerates padding like a trailing CR, so that is checked separately.
+           const installedVersion = format?.includes('installedVersion') ? packageJson?.version : undefined
+@@ -248,6 +253,9 @@ export async function toDependencyTable({
+           const repoUrl = format?.includes('repo')
+             ? sanitizeForDisplay((await getRepoUrl(dep, packageJson ?? undefined, { pkgFile })) || '')
+             : ''
++          const changelogUrl = format?.includes('changelog')
++            ? sanitizeForDisplay((await getChangelogUrl(dep, to.replace(/^\W+/, ''), installed)) || '')
++            : ''
+           const diffUrl = format?.includes('diff')
+             ? `${process.env.NCU_DIFF || 'https://npmdiff.dev'}/${encodeURIComponent(dep)}/${from.replace(/^\W+/, '')}/${to.replace(/^\W+/, '')}`
+             : ''
+@@ -282,7 +290,7 @@ export async function toDependencyTable({
+             toColorized,
+             ...(showCooldownCol ? [cooldown] : []),
+             ownerChanged,
+-            ...[homepageUrl, repoUrl, diffUrl, publishTime].filter(x => x),
++            ...[homepageUrl, repoUrl, changelogUrl, diffUrl, publishTime].filter(x => x),
+           ]
+         }),
+     ),
+diff --git a/src/types/RunOptions.json b/src/types/RunOptions.json
+index afbd82661d25c7a4cc80298ef440d843d8a2551e..25d01c70dd2b665e32e0d18f2114470191a40c3a 100644
+--- a/src/types/RunOptions.json
++++ b/src/types/RunOptions.json
+@@ -167,7 +167,7 @@
+           "items": {
+             "type": "string"
+           },
+-          "description": "Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it. Run \"ncu --help --format\" for details.",
++          "description": "Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, changelog, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it. Run \"ncu --help --format\" for details.",
+           "default": ["group"]
+         },
+         "global": {
+diff --git a/src/types/RunOptions.ts b/src/types/RunOptions.ts
+index d8b32b30128ac7f9067e761099107943052bbf9f..9a7068ee8aba11889a9a2b9b624b45a27a4b592b 100644
+--- a/src/types/RunOptions.ts
++++ b/src/types/RunOptions.ts
+@@ -89,7 +89,7 @@ export interface RunOptions {
+   /** Filter on package version using comma-or-space-delimited list or /regex/. Run "ncu --help --filterVersion" for details. */
+   filterVersion?: string | RegExp | readonly (string | RegExp)[]
+ 
+-  /** Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it. Run "ncu --help --format" for details.
++  /** Modify the output formatting or show additional information. Specify one or more comma-delimited values: dep, group, ownerChanged, repo, changelog, time, lines, installedVersion, cooldown. `group` is the only value included by default; use `--format no-group` to disable it. Run "ncu --help --format" for details.
+    *
+    * @default ["group"]
+    */
+diff --git a/test/getChangelogUrl.test.ts b/test/getChangelogUrl.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..98fcb256515639685e94444362c2addefa123402
+--- /dev/null
++++ b/test/getChangelogUrl.test.ts
+@@ -0,0 +1,81 @@
++import fs from 'node:fs/promises'
++import path from 'node:path'
++import { afterAll, beforeAll, describe, expect, it } from 'vitest'
++import getChangelogUrl from '../src/lib/getChangelogUrl.ts'
++import { type PackageFile } from '../src/types/PackageFile.ts'
++import makeTempDir from './helpers/makeTempDir.ts'
++import removeDir from './helpers/removeDir.ts'
++
++describe('getChangelogUrl', () => {
++  let tempDir: string
++
++  beforeAll(async () => {
++    tempDir = await makeTempDir()
++  })
++
++  afterAll(async () => {
++    await removeDir(tempDir)
++  })
++
++  /** Creates an installed package folder with the given files. */
++  const installed = async (name: string, packageJson: PackageFile, files: string[] = []) => {
++    const dir = path.join(tempDir, name)
++    await fs.mkdir(dir, { recursive: true })
++    for (const file of files) await fs.writeFile(path.join(dir, file), '')
++    return { dir, packageJson }
++  }
++
++  it('returns null if the package is not installed', async () => {
++    expect(await getChangelogUrl('not-installed', '1.0.0', null)).toBeNull()
++  })
++
++  it('links to the GitHub releases matching the new version', async () => {
++    const pkg = await installed('github', { repository: 'github:user/repo' })
++    expect(await getChangelogUrl('github', '2.0.0', pkg)).toBe(
++      'https://github.com/user/repo/releases?q=2.0.0&expanded=true',
++    )
++  })
++
++  it('links to the changelog file the package ships, in its directory of a monorepo', async () => {
++    const pkg = await installed(
++      'mono',
++      { repository: { url: 'git+https://github.com/user/mono.git', directory: 'packages/mono' } },
++      ['CHANGELOG.md', 'README.md'],
++    )
++    expect(await getChangelogUrl('mono', '1.1.0', pkg)).toBe(
++      'https://github.com/user/mono/blob/HEAD/packages/mono/CHANGELOG.md',
++    )
++  })
++
++  it('prefers CHANGELOG over HISTORY and ignores other files', async () => {
++    const pkg = await installed('both', { repository: 'user/both' }, ['History.md', 'changelog', 'changelog.old.md'])
++    expect(await getChangelogUrl('both', '1.0.0', pkg)).toBe('https://github.com/user/both/blob/HEAD/changelog')
++  })
++
++  it('links to the GitLab releases page', async () => {
++    const pkg = await installed('gitlab', { repository: 'gitlab:group/project' })
++    expect(await getChangelogUrl('gitlab', '1.0.0', pkg)).toBe('https://gitlab.com/group/project/-/releases')
++  })
++
++  it('uses a homepage that points to a GitHub repository when there is no repository field', async () => {
++    const pkg = await installed('homepage-github', { homepage: 'https://github.com/user/site#readme' })
++    expect(await getChangelogUrl('homepage-github', '3.0.0', pkg)).toBe(
++      'https://github.com/user/site/releases?q=3.0.0&expanded=true',
++    )
++  })
++
++  it('falls back to the homepage', async () => {
++    const pkg = await installed('homepage', { homepage: 'https://example.com/docs' })
++    expect(await getChangelogUrl('homepage', '1.0.0', pkg)).toBe('https://example.com/docs')
++  })
++
++  it('falls back to the repository url of an unknown host', async () => {
++    const pkg = await installed('unknown-host', { repository: { url: 'https://git.example.com/some/repo' } })
++    expect(await getChangelogUrl('unknown-host', '1.0.0', pkg)).toBe('https://git.example.com/some/repo')
++  })
++
++  it('returns null without repository or homepage', async () => {
++    const pkg = await installed('bare', {})
++    expect(await getChangelogUrl('bare', '1.0.0', pkg)).toBeNull()
++  })
++})

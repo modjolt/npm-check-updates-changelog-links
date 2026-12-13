@@ -1,0 +1,65 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "changelog-links",
+  "title": "See a changelog or release-notes link for each package npm-check-updates wants to upgrade",
+  "author": "ModJolt",
+  "app": "raineorshine/npm-check-updates",
+  "upstream": "https://github.com/raineorshine/npm-check-updates.git",
+  "base": {
+    "ref": "v23.1.1",
+    "sha": "161014ec672069303ce6595a4b8663f1245c0db9"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "links-shown",
+      "run": "node \"$MODJOLT_CHECKS/changelog.mjs\""
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/guard.mjs\""
+    }
+  ],
+  "files": [
+    "README.md",
+    "src/cli-options.ts",
+    "src/lib/getChangelogUrl.ts",
+    "src/lib/getPackageJson.ts",
+    "src/lib/logging.ts",
+    "src/types/RunOptions.json",
+    "src/types/RunOptions.ts",
+    "test/getChangelogUrl.test.ts"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "links-shown"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "v23.1.1",
+      "commit": "161014ec672069303ce6595a4b8663f1245c0db9",
+      "os": "darwin-arm64",
+      "node": "24.21.0",
+      "date": "2026-12-13"
+    }
+  },
+  "setup": {
+    "install": "npm ci || npm install --no-package-lock",
+    "test": "npm run lint:types; npx vitest run --exclude test/doctor.test.ts --testTimeout 15000 --hookTimeout 15000",
+    "hints": [
+      "package.json has a build script (vite build). If the app must be built before it runs: modjolt config build \"npm run build\"",
+      "the test script chains several suites with &&; a failure in the first hides the rest. Consider: modjolt config test \"<suite one>; <suite two>\""
+    ],
+    "run": "node {copy}/build/cli.js",
+    "build": "npm run build"
+  },
+  "hash": "6f9183d16e33237efd2c62b1c5f04d93e9f56c245c1e493f52c8b64f07ea8841"
+}

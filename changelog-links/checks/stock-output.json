@@ -1,0 +1,68 @@
+{
+  "(no options)": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\nPatch   Backwards-compatible bug fixes\n demo-no-metadata  ^1.0.0  →  ^1.0.5\n\nMinor   Backwards-compatible features\n demo-homepage-github  ^1.2.0  →  ^1.3.0\n demo-homepage-site    ^2.0.0  →  ^2.1.0\n demo-mono-changelog   ~3.1.0  →  ~3.2.0\n\nMajor   Potentially breaking API changes\n demo-gh-releases    ^1.0.0  →   ^2.0.0\n demo-gitlab         ^5.0.0  →   ^6.0.0\n demo-not-installed  ^9.0.0  →  ^10.0.0\n\nMajor version zero   Anything may change\n demo-history  ^0.4.0  →  ^0.5.1\n\nRun ncu --registry ./registry.json --packageFile package.json -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format no-group": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^2.0.0\n demo-gitlab           ^5.0.0  →   ^6.0.0\n demo-history          ^0.4.0  →   ^0.5.1\n demo-homepage-github  ^1.2.0  →   ^1.3.0\n demo-homepage-site    ^2.0.0  →   ^2.1.0\n demo-mono-changelog   ~3.1.0  →   ~3.2.0\n demo-no-metadata      ^1.0.0  →   ^1.0.5\n demo-not-installed    ^9.0.0  →  ^10.0.0\n\nRun ncu --registry ./registry.json --packageFile package.json --format no-group -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format repo": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^2.0.0    https://github.com/demo-org/gh-releases\n demo-gitlab           ^5.0.0  →   ^6.0.0    https://gitlab.com/demo-group/demo-gitlab\n demo-history          ^0.4.0  →   ^0.5.1    https://github.com/demo-org/history\n demo-homepage-github  ^1.2.0  →   ^1.3.0\n\n demo-homepage-site    ^2.0.0  →   ^2.1.0\n demo-mono-changelog   ~3.1.0  →   ~3.2.0    https://github.com/demo-org/mono/tree/HEAD/packages/demo-mono-changelog\n demo-no-metadata      ^1.0.0  →   ^1.0.5\n\n demo-not-installed    ^9.0.0  →  ^10.0.0\n\nRun ncu --registry ./registry.json --packageFile package.json --format repo -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format homepage,repo,diff": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^2.0.0    https://github.com/demo-org/gh-releases#readme                           https://github.com/demo-org/gh-releases               https://npmdiff.dev/demo-gh-releases/1.0.0/2.0.0\n demo-gitlab           ^5.0.0  →   ^6.0.0    https://gitlab.com/demo-group/demo-gitlab                                https://npmdiff.dev/demo-gitlab/5.0.0/6.0.0\n\n demo-history          ^0.4.0  →   ^0.5.1    https://github.com/demo-org/history                                      https://npmdiff.dev/demo-history/0.4.0/0.5.1\n\n demo-homepage-github  ^1.2.0  →   ^1.3.0    https://github.com/demo-org/homepage-github#readme                       https://npmdiff.dev/demo-homepage-github/1.2.0/1.3.0\n\n demo-homepage-site    ^2.0.0  →   ^2.1.0    https://docs.demo-site.example/                                          https://npmdiff.dev/demo-homepage-site/2.0.0/2.1.0\n\n demo-mono-changelog   ~3.1.0  →   ~3.2.0    https://github.com/demo-org/mono/tree/HEAD/packages/demo-mono-changelog  https://npmdiff.dev/demo-mono-changelog/3.1.0/3.2.0\n\n demo-no-metadata      ^1.0.0  →   ^1.0.5    https://npmdiff.dev/demo-no-metadata/1.0.0/1.0.5\n\n demo-not-installed    ^9.0.0  →  ^10.0.0    https://npmdiff.dev/demo-not-installed/9.0.0/10.0.0\n\nRun ncu --registry ./registry.json --packageFile package.json --format homepage,repo,diff -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format dep,installedVersion": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases         1.0.0  →  ^2.0.0\n demo-gitlab              5.0.0  →  ^6.0.0\n demo-history             0.4.0  →  ^0.5.1\n demo-homepage-github     1.2.0  →  ^1.3.0\n demo-homepage-site       2.0.0  →  ^2.1.0\n demo-mono-changelog      3.1.0  →  ~3.2.0\n demo-no-metadata         1.0.0  →  ^1.0.5\n demo-not-installed      ^9.0.0  →  ^10.0.0\n\nRun ncu --registry ./registry.json --packageFile package.json --format dep,installedVersion -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format homepage": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^2.0.0    https://github.com/demo-org/gh-releases#readme\n demo-gitlab           ^5.0.0  →   ^6.0.0\n\n demo-history          ^0.4.0  →   ^0.5.1\n demo-homepage-github  ^1.2.0  →   ^1.3.0    https://github.com/demo-org/homepage-github#readme\n demo-homepage-site    ^2.0.0  →   ^2.1.0    https://docs.demo-site.example/\n demo-mono-changelog   ~3.1.0  →   ~3.2.0\n\n demo-no-metadata      ^1.0.0  →   ^1.0.5\n\n demo-not-installed    ^9.0.0  →  ^10.0.0\n\nRun ncu --registry ./registry.json --packageFile package.json --format homepage -u to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format diff --color": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^\u001b[31m2.0.0\u001b[39m    https://npmdiff.dev/demo-gh-releases/1.0.0/2.0.0\n demo-gitlab           ^5.0.0  →   ^\u001b[31m6.0.0\u001b[39m    https://npmdiff.dev/demo-gitlab/5.0.0/6.0.0\n demo-history          ^0.4.0  →   ^0.\u001b[31m5.1\u001b[39m    https://npmdiff.dev/demo-history/0.4.0/0.5.1\n demo-homepage-github  ^1.2.0  →   ^1.\u001b[36m3.0\u001b[39m    https://npmdiff.dev/demo-homepage-github/1.2.0/1.3.0\n demo-homepage-site    ^2.0.0  →   ^2.\u001b[36m1.0\u001b[39m    https://npmdiff.dev/demo-homepage-site/2.0.0/2.1.0\n demo-mono-changelog   ~3.1.0  →   ~3.\u001b[36m2.0\u001b[39m    https://npmdiff.dev/demo-mono-changelog/3.1.0/3.2.0\n demo-no-metadata      ^1.0.0  →   ^1.0.\u001b[32m5\u001b[39m    https://npmdiff.dev/demo-no-metadata/1.0.0/1.0.5\n demo-not-installed    ^9.0.0  →  ^\u001b[31m10.0.0\u001b[39m    https://npmdiff.dev/demo-not-installed/9.0.0/10.0.0\n\nRun \u001b[36mncu --registry ./registry.json --packageFile package.json --format diff --color -u\u001b[39m to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format lines": {
+    "status": 0,
+    "stdout": "demo-gh-releases@^2.0.0\ndemo-mono-changelog@~3.2.0\ndemo-history@^0.5.1\ndemo-gitlab@^6.0.0\ndemo-homepage-github@^1.3.0\ndemo-homepage-site@^2.1.0\ndemo-no-metadata@^1.0.5\ndemo-not-installed@^10.0.0\n",
+    "stderr": ""
+  },
+  "--format group,repo --color": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n\u001b[32m\u001b[1mPatch\u001b[22m   Backwards-compatible bug fixes\u001b[39m\n demo-no-metadata  ^1.0.0  →  ^1.0.\u001b[32m5\u001b[39m\n\n\u001b[36m\u001b[1mMinor\u001b[22m   Backwards-compatible features\u001b[39m\n demo-homepage-github  ^1.2.0  →  ^1.\u001b[36m3.0\u001b[39m\n\n demo-homepage-site    ^2.0.0  →  ^2.\u001b[36m1.0\u001b[39m\n demo-mono-changelog   ~3.1.0  →  ~3.\u001b[36m2.0\u001b[39m    https://github.com/demo-org/mono/tree/HEAD/packages/demo-mono-changelog\n\n\u001b[31m\u001b[1mMajor\u001b[22m   Potentially breaking API changes\u001b[39m\n demo-gh-releases    ^1.0.0  →   ^\u001b[31m2.0.0\u001b[39m    https://github.com/demo-org/gh-releases\n demo-gitlab         ^5.0.0  →   ^\u001b[31m6.0.0\u001b[39m    https://gitlab.com/demo-group/demo-gitlab\n demo-not-installed  ^9.0.0  →  ^\u001b[31m10.0.0\u001b[39m\n\n\u001b[35m\u001b[1mMajor version zero\u001b[22m   Anything may change\u001b[39m\n demo-history  ^0.4.0  →  ^0.\u001b[31m5.1\u001b[39m    https://github.com/demo-org/history\n\nRun \u001b[36mncu --registry ./registry.json --packageFile package.json --format group,repo --color -u\u001b[39m to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--format repo --color": {
+    "status": 0,
+    "stdout": "Checking <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^\u001b[31m2.0.0\u001b[39m    https://github.com/demo-org/gh-releases\n demo-gitlab           ^5.0.0  →   ^\u001b[31m6.0.0\u001b[39m    https://gitlab.com/demo-group/demo-gitlab\n demo-history          ^0.4.0  →   ^0.\u001b[31m5.1\u001b[39m    https://github.com/demo-org/history\n demo-homepage-github  ^1.2.0  →   ^1.\u001b[36m3.0\u001b[39m\n\n demo-homepage-site    ^2.0.0  →   ^2.\u001b[36m1.0\u001b[39m\n demo-mono-changelog   ~3.1.0  →   ~3.\u001b[36m2.0\u001b[39m    https://github.com/demo-org/mono/tree/HEAD/packages/demo-mono-changelog\n demo-no-metadata      ^1.0.0  →   ^1.0.\u001b[32m5\u001b[39m\n\n demo-not-installed    ^9.0.0  →  ^\u001b[31m10.0.0\u001b[39m\n\nRun \u001b[36mncu --registry ./registry.json --packageFile package.json --format repo --color -u\u001b[39m to upgrade package.json\n",
+    "stderr": "\n"
+  },
+  "--jsonUpgraded": {
+    "status": 0,
+    "stdout": "{\n  \"demo-gh-releases\": \"^2.0.0\",\n  \"demo-mono-changelog\": \"~3.2.0\",\n  \"demo-history\": \"^0.5.1\",\n  \"demo-gitlab\": \"^6.0.0\",\n  \"demo-homepage-github\": \"^1.3.0\",\n  \"demo-homepage-site\": \"^2.1.0\",\n  \"demo-no-metadata\": \"^1.0.5\",\n  \"demo-not-installed\": \"^10.0.0\"\n}\n",
+    "stderr": ""
+  },
+  "--jsonAll": {
+    "status": 0,
+    "stdout": "{\n  \"name\": \"demo-app\",\n  \"version\": \"1.0.0\",\n  \"dependencies\": {\n    \"demo-gh-releases\": \"^2.0.0\",\n    \"demo-mono-changelog\": \"~3.2.0\",\n    \"demo-history\": \"^0.5.1\",\n    \"demo-gitlab\": \"^6.0.0\",\n    \"demo-homepage-github\": \"^1.3.0\",\n    \"demo-homepage-site\": \"^2.1.0\",\n    \"demo-no-metadata\": \"^1.0.5\",\n    \"demo-not-installed\": \"^10.0.0\",\n    \"demo-current\": \"^4.0.0\"\n  }\n}\n",
+    "stderr": ""
+  },
+  "--format repo --upgrade": {
+    "status": 0,
+    "stdout": "Upgrading <PROJECT>/package.json\n\n demo-gh-releases      ^1.0.0  →   ^2.0.0    https://github.com/demo-org/gh-releases\n demo-gitlab           ^5.0.0  →   ^6.0.0    https://gitlab.com/demo-group/demo-gitlab\n demo-history          ^0.4.0  →   ^0.5.1    https://github.com/demo-org/history\n demo-homepage-github  ^1.2.0  →   ^1.3.0\n\n demo-homepage-site    ^2.0.0  →   ^2.1.0\n demo-mono-changelog   ~3.1.0  →   ~3.2.0    https://github.com/demo-org/mono/tree/HEAD/packages/demo-mono-changelog\n demo-no-metadata      ^1.0.0  →   ^1.0.5\n\n demo-not-installed    ^9.0.0  →  ^10.0.0\n\nRun npm install to install new versions.\n",
+    "stderr": "\n",
+    "packageJson": "{\n  \"name\": \"demo-app\",\n  \"version\": \"1.0.0\",\n  \"dependencies\": {\n    \"demo-gh-releases\": \"^2.0.0\",\n    \"demo-mono-changelog\": \"~3.2.0\",\n    \"demo-history\": \"^0.5.1\",\n    \"demo-gitlab\": \"^6.0.0\",\n    \"demo-homepage-github\": \"^1.3.0\",\n    \"demo-homepage-site\": \"^2.1.0\",\n    \"demo-no-metadata\": \"^1.0.5\",\n    \"demo-not-installed\": \"^10.0.0\",\n    \"demo-current\": \"^4.0.0\"\n  }\n}"
+  }
+}

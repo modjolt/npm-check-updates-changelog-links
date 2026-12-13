@@ -1,0 +1,1 @@
+Show changelog or release-notes links for upgraded packages (npm-check-updates#570): an opt-in --format changelog value that derives a best-effort link per upgrade from the installed package's metadata (repository, homepage, shipped CHANGELOG file), with no extra network requests
