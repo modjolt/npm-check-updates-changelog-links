@@ -8,7 +8,7 @@ In [npm-check-updates](https://github.com/raineorshine/npm-check-updates) **v23.
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.1, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.2, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
@@ -20,7 +20,7 @@ Build notes: Node.js 24 (the app refuses Node 22). Builds the app before its che
 Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
 
 ```text
-Give me raineorshine/npm-check-updates with this exact mod: https://github.com/modjolt/npm-check-updates-changelog-links/tree/1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c/changelog-links and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.1 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is ce634a1ccf8fe24f611f7719ccd7f0e2aaa92688e7106f193592376042c61cb3. Use a fresh copy of the npm-check-updates version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me raineorshine/npm-check-updates with this exact mod: https://github.com/modjolt/npm-check-updates-changelog-links/tree/1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c/changelog-links and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the npm-check-updates version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c`); this page can change, the pinned files can't.
