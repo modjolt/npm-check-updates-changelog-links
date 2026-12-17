@@ -17,6 +17,8 @@ npx --package https://github.com/modjolt/npm-check-updates-changelog-links/relea
 
 In [npm-check-updates](https://github.com/raineorshine/npm-check-updates) **v23.1.1**, an opt-in `--format changelog` that links each upgrade to its changelog or release notes.
 
+**Asked for in** [npm-check-updates #570](https://github.com/raineorshine/npm-check-updates/issues/570) ([our answer](https://github.com/raineorshine/npm-check-updates/issues/570#issuecomment-7670053767)).
+
 ## Install
 
 **1.** Once, in Claude Code:
