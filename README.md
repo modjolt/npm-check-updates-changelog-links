@@ -9,6 +9,12 @@
 
 ![Terminal: ncu --format changelog lists each upgraded package with a link to its changelog or GitHub release](images/changelog.png)
 
+**Run it in your project**, with the Node.js that npm-check-updates needs:
+
+```bash
+npx --package https://github.com/modjolt/npm-check-updates-changelog-links/releases/download/v23.1.1-1/npm-check-updates.tgz ncu --format changelog
+```
+
 In [npm-check-updates](https://github.com/raineorshine/npm-check-updates) **v23.1.1**, an opt-in `--format changelog` that links each upgrade to its changelog or release notes.
 
 ## Install
