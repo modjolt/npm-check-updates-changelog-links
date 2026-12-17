@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the npm-check-updates project.
 
-**Runs on macOS.** It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![Terminal: ncu --format changelog lists each upgraded package with a link to its changelog or GitHub release](images/changelog.png)
 
@@ -46,7 +46,7 @@ Nothing from the mod runs until you approve it in your own terminal. The link is
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. | 2026-12-13, on a Mac. Code: npm-check-updates v23.1.1, mod tree `1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c`. Evidence: `changelog-links/images/changelog.png` in that tree. Checks: `links-shown` and `stock-unchanged`. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: npm-check-updates v23.1.1, mod tree `1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: npm-check-updates v23.1.1, mod tree `1634665d18f1ba2fa8681c3a5e3e4b03b2d9396c`. |
 
 Checked with Node.js 24. Node.js 24 (the app refuses Node 22). Builds the app before its checks.
 
