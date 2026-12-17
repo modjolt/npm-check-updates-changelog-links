@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the npm-check-updates project.
 
-**Runs on macOS.** It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![Terminal: ncu --format changelog lists each upgraded package with a link to its changelog or GitHub release](images/changelog.png)
 
 **Run it in your project**, with the Node.js that npm-check-updates needs:
@@ -20,6 +18,8 @@ In [npm-check-updates](https://github.com/raineorshine/npm-check-updates) **v23.
 **Asked for in** [npm-check-updates #570](https://github.com/raineorshine/npm-check-updates/issues/570) ([our answer](https://github.com/raineorshine/npm-check-updates/issues/570#issuecomment-7670053767)).
 
 ## Install
+
+**Runs on macOS.** It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
